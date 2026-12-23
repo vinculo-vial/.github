@@ -4,7 +4,7 @@
 
 **Vínculo Vial** es una app Android para que un conductor le avise a otro, solo con la patente y sin que ninguno conozca la identidad del otro, que pasa algo con su auto: por ejemplo, que tiene un golpe o que está tapando una entrada. El aviso lleva dos fotos que valida un modelo de IA antes de llegar al dueño, y se conversa a través de ViVIAna, el asistente del sistema.
 
-> **In English:** Vínculo Vial is an Android app that lets drivers notify each other anonymously using only the license plate. Photo evidence is validated by an AI cascade (RF-DETR, DINOv2 and PARSeq on ONNX Runtime), and third-party plates are redacted before the owner sees it. The backend is an event-driven microservice architecture (Go, Python, Kong, RabbitMQ, PostgreSQL) deployable to AWS with Terraform. Final-year thesis project, UADE (Argentina), 2026.
+> **In English:** Vínculo Vial is an Android app that lets drivers notify each other anonymously using only the license plate. Photo evidence is validated by an AI cascade (RF-DETR, DINOv2 and PARSeq on ONNX Runtime), and third-party plates are redacted before the owner sees it. The backend is an event-driven microservice architecture (Go, Python, Kong, RabbitMQ, PostgreSQL) deployable to AWS with Terraform. Final-year thesis project for the Computer Engineering degree at UADE (Argentina), 2026.
 
 ## Cómo funciona
 
@@ -16,28 +16,15 @@
 
 ## Arquitectura
 
-```mermaid
-flowchart LR
-    app["App Android"] -- "HTTPS · Play Integrity" --> kong["Kong<br/>API Gateway"]
-    kong --> identity["Identity"]
-    kong --> vehicle["Vehicle"]
-    kong --> alert["Alert"]
-    kong --> benefits["Benefits"]
-    kong --> notification["Notification"]
-    alert --> vehicle
-    alert --> identity
-    alert -- "eventos" --> mq[("RabbitMQ")]
-    mq --> ia["IA<br/>cascada ONNX"]
-    ia -- "veredicto" --> mq
-    mq --> notification
-    mq --> audit["Audit"]
-    mq --> identity
-    alert --> s3[("S3<br/>evidencia")]
-    ia --> s3
-    audit --> s3a[("S3<br/>Object Lock")]
-    notification --> fcm(["Firebase Cloud<br/>Messaging"])
-    core["Core<br/>job de arranque"] -. "colas y buckets" .-> mq
-```
+<p align="center">
+  <img src="arquitectura.png" alt="Arquitectura de Vínculo Vial: usuarios, plataforma de backend en AWS y servicios externos" width="100%">
+</p>
+
+<details>
+<summary>Diagrama de componentes y sus interacciones</summary>
+<br>
+<img src="componentes.png" alt="Componentes de Vínculo Vial, sus bases de datos y las interacciones entre ellos" width="100%">
+</details>
 
 ## Repositorios
 
@@ -78,6 +65,6 @@ flowchart LR
 
 ## Equipo
 
-[@matiasfelau](https://github.com/matiasfelau) y [@Arifb00](https://github.com/Arifb00), Licenciatura en Gestión de Tecnologías de la Información, UADE.
+[@matiasfelau](https://github.com/matiasfelau) y [@Arifb00](https://github.com/Arifb00), Ingeniería en Informática, UADE.
 
 Proyecto finalizado en diciembre de 2026; los repositorios quedan archivados como referencia. El código no tiene una licencia abierta: se puede leer y estudiar, pero no reutilizar sin permiso. Los releases que distribuyen pesos de IA o APKs incluyen las licencias y los avisos de terceros.
